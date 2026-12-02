@@ -38,7 +38,7 @@
 
 #include <neighbor_csr_map_constr.h>
 
-#ifdef EMD_ENABLE_GPU
+#if defined(EMD_ENABLE_GPU) || defined(KOKKOS_ENABLE_NEXTSILICON)
 template struct NeighborCSRMapConstr<t_neigh_mem_space>;
 #endif
 template struct NeighborCSRMapConstr<Kokkos::HostSpace>;

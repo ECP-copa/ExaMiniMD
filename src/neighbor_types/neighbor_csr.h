@@ -74,12 +74,19 @@
 #include <neighbor.h>
 #ifndef NEIGHBOR_CSR_H
 #define NEIGHBOR_CSR_H
-#include <Kokkos_StaticCrsGraph.hpp>
+//#include <Kokkos_StaticCrsGraph.hpp>
+#include <Kokkos_Core.hpp>
 #include <system.h>
 #include <binning.h>
 
 template<class MemorySpace>
-struct NeighListCSR : public Kokkos::StaticCrsGraph<T_INT,Kokkos::LayoutLeft,MemorySpace,void,T_INT> {
+struct NeighListCSR {
+  using entries_type = Kokkos::View<T_INT*, MemorySpace>;
+  using row_map_type = Kokkos::View<const T_INT*, MemorySpace>;
+
+  entries_type entries;
+  row_map_type row_map;
+
   struct NeighViewCSR {
     private:
       const T_INT* const ptr;
@@ -99,16 +106,13 @@ struct NeighListCSR : public Kokkos::StaticCrsGraph<T_INT,Kokkos::LayoutLeft,Mem
 
   typedef NeighViewCSR t_neighs;
 
-  NeighListCSR() :
-    Kokkos::StaticCrsGraph<T_INT,Kokkos::LayoutLeft,MemorySpace,void,T_INT>() {}
-  NeighListCSR (const NeighListCSR& rhs) :
-    Kokkos::StaticCrsGraph<T_INT,Kokkos::LayoutLeft,MemorySpace,void,T_INT>(rhs) {
-  }
+  NeighListCSR() = default;
+  NeighListCSR(const NeighListCSR&) = default;
+  NeighListCSR& operator=(const NeighListCSR&) = default;
 
   template<class EntriesType, class RowMapType>
-  NeighListCSR (const EntriesType& entries_,const RowMapType& row_map_) :
-    Kokkos::StaticCrsGraph<T_INT,Kokkos::LayoutLeft,MemorySpace,void,T_INT>( entries_, row_map_) {}
-
+  NeighListCSR(const EntriesType& entries_, const RowMapType& row_map_)
+      : entries(entries_), row_map(row_map_) {}
 
   KOKKOS_INLINE_FUNCTION
   T_INT get_num_neighs(const T_INT& i) const {

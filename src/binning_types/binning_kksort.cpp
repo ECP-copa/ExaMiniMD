@@ -106,7 +106,10 @@ void BinningKKSort::create_binning(T_X_FLOAT dx_in, T_X_FLOAT dy_in, T_X_FLOAT d
 
     auto x = Kokkos::subview(system->x,range,Kokkos::ALL);
 
-    sorter = t_sorter(x,binop);
+    // Construct the sorter locally once coordinates and bin bounds are available.
+    // BinSort no longer supports default construction; all sorter uses here are
+    // within this scope.
+    t_sorter sorter(x, binop);
 
     sorter.create_permute_vector();
 
