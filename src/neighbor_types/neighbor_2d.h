@@ -76,6 +76,7 @@
 #define NEIGHBOR_2D_H
 #include <system.h>
 #include <binning.h>
+#include <utility>
 
 template<class MemorySpace>
 struct NeighList2D {
@@ -138,7 +139,13 @@ protected:
   typename Binning::t_permute_vector permute_vector;
 
   Kokkos::View<T_INT, MemorySpace> resize,new_maxneighs;
-  typename Kokkos::View<T_INT, MemorySpace>::HostMirror h_resize,h_new_maxneighs;
+
+  using HostScalarMirror = decltype(
+      Kokkos::create_mirror_view(
+          std::declval<Kokkos::View<T_INT, MemorySpace>>()));
+
+  HostScalarMirror h_resize, h_new_maxneighs;
+
 
 
 public:
