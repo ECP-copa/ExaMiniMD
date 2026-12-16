@@ -74,7 +74,7 @@
 #include <neighbor.h>
 #ifndef NEIGHBOR_CSR_H
 #define NEIGHBOR_CSR_H
-//#include <Kokkos_StaticCrsGraph.hpp>
+
 #include <Kokkos_Core.hpp>
 #include <system.h>
 #include <binning.h>

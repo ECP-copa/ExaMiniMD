@@ -138,6 +138,20 @@ void BinningKKSort::create_binning(T_X_FLOAT dx_in, T_X_FLOAT dy_in, T_X_FLOAT d
       sorter.sort(id);
       t_q q(system->q,range);
       sorter.sort(q);
+    } else {
+      // Binning::AssignOffsets reads bin_count_1d and bin_offsets_1d,
+      // which reference temporary allocations owned by the local sorter
+      // and local view handles. Its parallel_for may return before the
+      // kernel finishes.
+      //
+      // Complete that work before leaving this scope and releasing those
+      // owners. Copying views into a kernel functor is not, by itself, a
+      // guarantee that the allocations remain alive until execution ends.
+      //
+      // When sort is true, the synchronous sorter.sort(view) overload
+      // already fences before and after sorting in the installed Kokkos
+      // implementation. This fence covers the path that skips those calls.
+      Kokkos::fence("BinningKKSort::create_binning: offsets complete");
     }
   }
 }
